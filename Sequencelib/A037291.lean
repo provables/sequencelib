@@ -218,4 +218,22 @@ theorem RingsOfPrimeOrder : ∀ p : ℕ, Nat.Prime p → (R : RingOfOrder p) →
     inv_hom_id := by ext x; exact e.symm_apply_apply x
   }⟩
 
+  theorem A037291_Prime : ∀ p : ℕ, Nat.Prime p → A037291 p = 1 := by
+    intro p hp
+    change Nat.card (NonIsoFiniteRing p) = 1
+    rw [Nat.card_eq_one_iff_unique]
+    constructor
+    constructor
+    intro a b
+    obtain ⟨R1⟩ := a
+    obtain ⟨R2⟩ := b
+    apply Quot.sound
+    have h1 : Nonempty (R1.1 ≅ RingCat.of (ZMod p)) := RingsOfPrimeOrder p hp R1
+    have h2 : Nonempty (R2.1 ≅ RingCat.of (ZMod p)) := RingsOfPrimeOrder p hp R2
+    obtain ⟨i1⟩ := h1
+    obtain ⟨i2⟩ := h2
+    exact ⟨i1.trans i2.symm⟩
+    haveI : NeZero p := by constructor; exact Nat.Prime.ne_zero hp
+    let R0 : RingOfOrder p := ⟨RingCat.of (ZMod p), by rw [ENat.card_eq_coe_natCard]; norm_cast; exact Nat.card_zmod p⟩
+    exact ⟨Quotient.mk (FiniteRingSetoid p) R0⟩
 end Sequence
